@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteLogic Velocity Roadmap</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#edf0f3;--ink:#15202b;--muted:#5a6775;--card:#fff;--line:#cbd3db;--track:#15202b;
+  --major:#2f5bea;--major-t:#e4eafd;
+  --quick:#12805c;--quick-t:#dcf3ea;
+  --fill:#8f5d0c;--fill-t:#fbf0da;
+  --sink:#b3352f;--sink-t:#fbe6e4;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1620;--ink:#e8edf2;--muted:#9aa7b5;--card:#18222e;--line:#2b3846;--track:#e8edf2;
+    --major:#8aa6ff;--major-t:#1e2a4a;
+    --quick:#4cc9a0;--quick-t:#14352b;
+    --fill:#e5b25d;--fill-t:#3a2e15;
+    --sink:#ff8a82;--sink-t:#3f1f1d;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",Helvetica,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:40px 24px 64px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em;font-weight:800}
+.meta{color:var(--muted);margin:0 0 28px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 36px}
+.filters button{font:inherit;font-size:14px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.filters button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.filters button:disabled{opacity:.45;cursor:default}
+.filters button:focus-visible,.card:focus-visible{outline:3px solid var(--major);outline-offset:2px}
+.filters .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;position:relative}
+.board::before{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:var(--track);border-radius:2px}
+.lane{position:relative;padding-top:34px}
+.lane::before{content:"";position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:var(--bg);border:4px solid var(--track)}
+.lane h2{font-size:30px;line-height:1;margin:0;font-weight:800;letter-spacing:-.01em}
+.lane .sub{color:var(--muted);margin:4px 0 16px;font-size:14px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:14px 16px;transition:opacity .2s}
+.card.dim{opacity:.25}
+.card h3{font-size:17px;line-height:1.3;margin:0 0 6px}
+.card .id{color:var(--muted);font-weight:600;margin-right:6px}
+.card p{margin:8px 0 0;font-size:14.5px;color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.badge{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--t);color:var(--c)}
+.ve{font-size:13px;color:var(--muted)}
+.empty{border:1.5px dashed var(--line);border-radius:8px;padding:18px 16px;color:var(--muted);font-size:14.5px}
+.cut{margin-top:56px;padding-top:24px;border-top:3px solid var(--track)}
+.cut h2{font-size:30px;margin:0 0 4px;font-weight:800}
+.cut .sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.cut .stack{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.cut .card h3{text-decoration:line-through;text-decoration-thickness:1.5px}
+.cut .card{background:transparent;border-style:dashed;border-left-style:solid}
+@media (max-width:820px){
+  .board{grid-template-columns:1fr}
+  .board::before{display:none}
+  .lane{padding-top:0}
+  .lane::before{display:none}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RouteLogic Velocity roadmap</h1>
+  <p class="meta">Team: 2 engineers, 1 designer, 1 CS lead</p>
+  <div class="filters" id="filters" role="group" aria-label="Filter by quadrant"></div>
+  <div class="board" id="board"></div>
+  <section class="cut">
+    <h2>Cut List</h2>
+    <p class="sub">Removed from the roadmap</p>
+    <div class="stack" id="cut"></div>
+  </section>
+</div>
+<script>
+var Q={
+  "Quick Win":{c:"var(--quick)",t:"var(--quick-t)"},
+  "Major Project":{c:"var(--major)",t:"var(--major-t)"},
+  "Fill-In":{c:"var(--fill)",t:"var(--fill-t)"},
+  "Time Sinker":{c:"var(--sink)",t:"var(--sink-t)"}
+};
+var LANES=[
+  {k:"now",n:"NOW",s:"Pilot: 4 weeks, 3 accounts"},
+  {k:"next",n:"NEXT",s:"GA release: weeks 5–8"},
+  {k:"later",n:"LATER",s:"Backlog"}
+];
+var ITEMS=[
+  {id:"B1",n:"One-Click Compliance Checklist",l:"next",q:"Major Project",v:4,e:4,r:"Largest single time gap (14.6 vs. 3.0 min), but it’s off the primary metric, and bad pre-fills could hit the compliance guardrail."},
+  {id:"B6",n:"Driver Alert Notifications",l:"next",q:"Major Project",v:5,e:3,r:"The only item aimed at the core friction: 8–15 min reassignment lag with no push (BUG-2044). Scope to route-change alerts only."},
+  {id:"B3",n:"Shift Handoff Wizard",l:"later",q:"Fill-In",v:3,e:2,r:"Real gap (11.3 vs. 4.5 min), but off-metric. “Saves ~6.8 min” assumes closing the entire gap, and wizards can slow experts."},
+  {id:"B5",n:"Step Progress Indicator",l:"later",q:"Fill-In",v:2,e:1,r:"Cheap, but orientation isn’t the problem. Latency is, and it adds UI to a view meant to get leaner."},
+  {id:"B7",n:"Contextual AI ETA Display",l:"later",q:"Fill-In",v:2,e:2,r:"At 11% adoption with weak AI CSAT, it adds noise to a board that needs trust. Skip it in the pilot."},
+  {id:"B9",n:"Compliance Audit Trail Export",l:"later",q:"Fill-In",v:2,e:2,r:"Protects buyer goodwill but doesn’t touch coordinator friction. Assumes the audit data already exists."},
+  {id:"B10",n:"In-App Coordinator Training",l:"later",q:"Fill-In",v:2,e:2,r:"Treats symptoms for new hires. Our evidence (UXR-08, BUG-2090) is driver-side. Your CS lead could own it without engineering."},
+  {id:"B2",n:"Smart Daily Report Auto-Fill",l:"cut",q:"Time Sinker",v:3,e:4,r:"End-of-shift step off the metric; AI trust is low (coordinator AI CSAT 2.4), and wrong auto-fill risks the Reporting 4.5 guardrail."},
+  {id:"B4",n:"Mobile-First Coordinator Dashboard",l:"cut",q:"Time Sinker",v:3,e:5,r:"Two-tap core actions match your misery, but coordinator mobile use is unproven and a new surface won’t fit four weeks."},
+  {id:"B8",n:"Fleet Analytics Manager View",l:"cut",q:"Time Sinker",v:1,e:5,r:"Wrong persona; managers already rate Reporting 4.5. Looks like a Sales preference with no effect on the metric."}
+];
+var active=null;
+
+function card(i){
+  var q=Q[i.q];
+  return '<article class="card" tabindex="0" data-q="'+i.q+'" style="--c:'+q.c+';--t:'+q.t+'">'
+    +'<h3><span class="id">'+i.id+'</span>'+i.n+'</h3>'
+    +'<div class="row"><span class="badge">'+i.q+'</span><span class="ve">Value '+i.v+', Effort '+i.e+'</span></div>'
+    +'<p>'+i.r+'</p></article>';
+}
+function render(){
+  var board=document.getElementById("board"),h="";
+  LANES.forEach(function(L){
+    var items=ITEMS.filter(function(i){return i.l===L.k});
+    h+='<section class="lane"><h2>'+L.n+'</h2><p class="sub">'+L.s+'</p><div class="stack">'
+      +(items.length?items.map(card).join(""):'<div class="empty">No features scheduled in this lane.</div>')
+      +'</div></section>';
+  });
+  board.innerHTML=h;
+  document.getElementById("cut").innerHTML=ITEMS.filter(function(i){return i.l==="cut"}).map(card).join("");
+  applyFilter();
+}
+function applyFilter(){
+  document.querySelectorAll(".card").forEach(function(el){
+    el.classList.toggle("dim",active!==null&&el.dataset.q!==active);
+  });
+  document.querySelectorAll("#filters button").forEach(function(b){
+    b.setAttribute("aria-pressed",String(b.dataset.q===(active||"all")));
+  });
+}
+function buildFilters(){
+  var f=document.getElementById("filters");
+  var h='<button type="button" data-q="all" aria-pressed="true">All ('+ITEMS.length+')</button>';
+  Object.keys(Q).forEach(function(k){
+    var n=ITEMS.filter(function(i){return i.q===k}).length;
+    h+='<button type="button" data-q="'+k+'" aria-pressed="false"'+(n?'':' disabled title="No features in this quadrant"')+'>'
+      +'<span class="dot" style="background:'+Q[k].c+'"></span>'+k+' ('+n+')</button>';
+  });
+  f.innerHTML=h;
+  f.addEventListener("click",function(e){
+    var b=e.target.closest("button");
+    if(!b||b.disabled)return;
+    active=(b.dataset.q==="all"||b.dataset.q===active)?null:b.dataset.q;
+    applyFilter();
+  });
+}
+buildFilters();
+render();
+</script>
+</body>
+</html>
