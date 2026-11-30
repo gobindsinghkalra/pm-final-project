@@ -11,7 +11,7 @@
 ## Scoring
 | Feature | Value | Effort | Quadrant | Decision | Rationale |
 |---|---|---|---|---|---|
-| B1 One-Click Compliance Checklist | 4 | 4 | Major Project | Next | Largest single time gap (14.6 vs. 3.0 min), but it's off the primary metric, and bad pre-fills could hit the compliance guardrail. |
+| B1 One-Click Compliance Checklist | 4 | 4 | Major Project | Now | Largest single time gap (14.6 vs. 3.0 min), but it's off the primary metric, and bad pre-fills could hit the compliance guardrail. |
 | B2 Smart Daily Report Auto-Fill | 3 | 4 | Time Sinker | Cut | End-of-shift step off the metric; AI trust is low (coordinator AI CSAT 2.4), and wrong auto-fill risks the Reporting 4.5 guardrail. |
 | B3 Shift Handoff Wizard | 3 | 2 | Fill-In | Later | Real gap (11.3 vs. 4.5 min), but off-metric. "Saves ~6.8 min" assumes closing the entire gap, and wizards can slow experts. |
 | B4 Mobile-First Coordinator Dashboard | 3 | 5 | Time Sinker | Cut | Two-tap core actions match your misery, but coordinator mobile use is unproven and a new surface won't fit four weeks. |
@@ -24,10 +24,9 @@
 
 ## Roadmap
 ### NOW, Pilot (4 weeks, 3 accounts)
-- _(none)_
+- **B1 One-Click Compliance Checklist**, Largest single time gap (14.6 vs. 3.0 min), but it's off the primary metric, and bad pre-fills could hit the compliance guardrail.
 
 ### NEXT, GA Release (weeks 5-8)
-- **B1 One-Click Compliance Checklist**, Largest single time gap (14.6 vs. 3.0 min), but it's off the primary metric, and bad pre-fills could hit the compliance guardrail.
 - **B6 Driver Alert Notifications**, The only item aimed at the core friction: 8-15 min reassignment lag with no push (BUG-2044). Scope to route-change alerts only.
 
 ### LATER, backlog
