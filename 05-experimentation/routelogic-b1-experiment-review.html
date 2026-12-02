@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteLogic B1 Experiment Brief: Pre-Launch Review</title>
+<style>
+  :root {
+    --ink: #1c2430; --muted: #5b6573; --line: #e3e6ea; --bg: #fafaf8; --card: #ffffff;
+    --red: #b42318; --red-bg: #fef3f2; --amber: #b54708; --amber-bg: #fffaeb;
+    --green: #067647; --green-bg: #ecfdf3; --blue: #175cd3; --blue-bg: #eff8ff;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 24px 80px; }
+  header .eyebrow { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  h1 { font-size: 30px; line-height: 1.25; margin: 6px 0 16px; }
+  h2 { font-size: 21px; margin: 0 0 12px; }
+  h3 { font-size: 16px; margin: 20px 0 8px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; margin: 20px 0; }
+  .num { display: inline-block; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff;
+    text-align: center; line-height: 28px; font-size: 14px; margin-right: 8px; vertical-align: 2px; }
+  .verdict { border-left: 4px solid var(--red); background: var(--red-bg); padding: 16px 20px; border-radius: 8px; }
+  .verdict strong { color: var(--red); }
+  .callout { border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .callout.fix { background: var(--amber-bg); border-left: 4px solid var(--amber); }
+  .callout.good { background: var(--green-bg); border-left: 4px solid var(--green); }
+  .callout.info { background: var(--blue-bg); border-left: 4px solid var(--blue); }
+  blockquote { margin: 12px 0; padding: 12px 18px; border-left: 4px solid var(--blue); background: var(--blue-bg); border-radius: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: #f4f5f7; font-weight: 600; }
+  tr.rec td { background: var(--green-bg); }
+  ul, ol { padding-left: 22px; margin: 8px 0; }
+  li { margin: 4px 0; }
+  .rule { display: grid; grid-template-columns: 170px 1fr; gap: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 12px 0; }
+  .rule > div { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .rule > div:nth-last-child(-n+2) { border-bottom: none; }
+  .tag { font-weight: 700; font-size: 14px; letter-spacing: .03em; }
+  .t-ship { background: var(--green-bg); color: var(--green); }
+  .t-partial { background: var(--blue-bg); color: var(--blue); }
+  .t-iter { background: var(--amber-bg); color: var(--amber); }
+  .t-kill, .t-stop { background: var(--red-bg); color: var(--red); }
+  .meta { color: var(--muted); font-size: 14px; }
+  .summary ol li { margin: 6px 0; }
+  code { background: #f1f2f4; padding: 1px 5px; border-radius: 4px; font-size: 14px; }
+  @media (max-width: 600px) { .rule { grid-template-columns: 1fr; } section { padding: 20px; } }
+  @media print { body { background: #fff; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="eyebrow">RouteLogic Velocity · B1 One-Click Compliance Checklist</div>
+  <h1>A/B experiment brief: pre-launch review</h1>
+  <p class="meta">Senior PM review of the experiment brief · 4-week pilot, 3 accounts · Fleet coordinator (dispatcher) persona</p>
+</header>
+
+<div class="verdict">
+  <strong>Verdict: don't launch this as written.</strong> The variant is a reasonable test of B1. The problem is that the primary metric, the sample size and the guardrail all describe a different experiment. The fixes depend on each other: once you switch to the compliance metric, the sample-size problem mostly goes away.
+</div>
+
+<!-- 1 -->
+<section>
+  <h2><span class="num">1</span>Is it one change? No. It bundles at least four, and the control isn't defined.</h2>
+
+  <h3>What's bundled in the variant</h3>
+  <ul>
+    <li><strong>A new entry point.</strong> The "Compliance checks" list with today's status is a discoverability change by itself.</li>
+    <li><strong>Consolidation onto one screen.</strong> This is the core fix.</li>
+    <li><strong>Pre-fill.</strong> This is a separate lever with its own risk to data quality.</li>
+    <li><strong>A confirmation screen that shows time on task.</strong> Showing people a timer changes how they behave, which inflates the variant on the metric you're measuring.</li>
+  </ul>
+
+  <div class="callout good">
+    <strong>What I'd do:</strong> Treat the first three as one feature, "Compliance check flow v2." That's a fair product decision, and a 3-arm test won't fit your sample. Keep attribution through instrumentation:
+    <ul>
+      <li>Log pre-filled vs. manually entered fields.</li>
+      <li>Log how often people edit pre-filled values.</li>
+      <li>Log entry-point usage.</li>
+    </ul>
+    Then remove time-on-task from the variant's confirmation screen, or show it in both arms.
+  </div>
+
+  <h3>Breaks attribution, and must fix</h3>
+  <ul>
+    <li><strong>The control is a list of complaints, not a control.</strong> "App crashes on older version… dispatch reassignment, it's time wasted" doesn't tell an engineer what the control arm sees. Rewrite it as: <em>"Control: the current multi-screen compliance checklist, same app build, same required fields, no pre-fill."</em></li>
+    <li><strong>The version routing causes selection bias.</strong> "Unsupported version → existing checklist" means people on old app versions, who are more likely to hit crashes and be slower, end up in control. That would make the variant look faster for reasons that have nothing to do with the feature. Check eligibility (a supported version) <em>before</em> randomising, and exclude ineligible users from both arms.</li>
+    <li><strong>"Held constant: reporting score hasn't changed" is an outcome, not a held-constant.</strong> Real held-constants would be:
+      <ul>
+        <li>the same 3 accounts in both arms</li>
+        <li>the same app build</li>
+        <li>the required fields unchanged</li>
+        <li>no other releases during the test. In particular, B6 Driver Alerts must not go out mid-test.</li>
+      </ul>
+    </li>
+  </ul>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2><span class="num">2</span>Does the primary metric measure the moment of misery? No. This is the biggest problem.</h2>
+  <p>You wrote it yourself: <em>"it's off the primary metric."</em> The variant changes <strong>compliance checks</strong>. The metric measures <strong>route assignment and reassignment time</strong>. A checklist can't plausibly move reassignment time. If that number moves, it's noise, or it's a confound like the app-version bias above.</p>
+
+  <p>Two coherent options:</p>
+  <table>
+    <thead><tr><th></th><th>Feature</th><th>Primary metric</th><th>Baseline → target</th></tr></thead>
+    <tbody>
+      <tr class="rec"><td><strong>A (recommended)</strong></td><td>B1 Compliance Checklist</td><td>Median time to complete a compliance check</td><td>14.6 min → ≤ 7.3 min (−50%). Benchmark is 3.0</td></tr>
+      <tr><td><strong>B</strong></td><td>A reassignment feature, not B1</td><td>Median reassignment time</td><td>8.2 → 6.6 min (−20%)</td></tr>
+    </tbody>
+  </table>
+  <p>Option A tests the feature you've prioritised, against the largest gap in your data. The "dispatch decisions move back into product" story then becomes the <em>initiative</em> outcome, not this experiment's outcome.</p>
+
+  <div class="callout fix">
+    <strong>"A 20 change" is ambiguous.</strong> 20 minutes is impossible from an 8.2-minute baseline, so this review assumes 20% relative. Even then, 20% leaves you at 6.6 min, nowhere near the 4.0 benchmark. Say explicitly whether the target is the benchmark or the MDE.
+  </div>
+
+  <h3>Rewritten hypothesis (Option A)</h3>
+  <blockquote>We believe a single-screen compliance checklist with deterministic pre-fill will cut the median time a fleet coordinator spends completing a compliance check from 14.6 to ≤ 7.3 minutes within 4 weeks, without reducing the accuracy or completion rate of compliance records, because UXR shows the multi-screen flow is the largest daily time sink for coordinators.</blockquote>
+
+  <div class="callout info">
+    <strong>The companion metric</strong> (share of decisions made in-product) has no baseline, so it can't be a decision metric here. Use these 4 weeks to <em>establish</em> its baseline in the control arm.
+  </div>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2><span class="num">3</span>Primary vs. guardrail: they're separate, but the guardrail doesn't cover the risk you named.</h2>
+  <p>The risk the brief names is <em>"bad pre-fills could hit the compliance guardrail."</em> Manager CSAT is a weak guard against that, for three reasons:</p>
+  <ul>
+    <li><strong>It's lagging and tiny-n.</strong> A handful of buyers answer a survey, and a 4-week window may not capture any change.</li>
+    <li><strong>Managers aren't randomised.</strong> A manager whose coordinators sit in both arms rates the product as a whole, so contamination is built in.</li>
+    <li><strong>Reporting CSAT won't move.</strong> B1 doesn't touch reporting. That number protects a relationship, not this experiment.</li>
+  </ul>
+
+  <h3>Guardrails that actually catch bad pre-fills</h3>
+  <ol>
+    <li><strong>Record accuracy.</strong> Have a CS lead audit a random sample of submitted records per arm. Count wrong values in regulated fields.</li>
+    <li><strong>Edit rate on pre-filled fields</strong>, per field. A high edit rate means the source isn't really deterministic.</li>
+    <li><strong>Compliance check completion rate.</strong> Your own guardrail elsewhere is 48%, and it's missing from this brief.</li>
+    <li><strong>Submit failure rate</strong>, and the share of submits that take more than 2 seconds.</li>
+  </ol>
+  <p>Keep Manager CSAT as a <strong>pre/post monitor</strong> with a stated threshold, not as a statistical guardrail.</p>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2><span class="num">4</span>Sample and duration: underpowered on your current metric, adequate on Option A.</h2>
+
+  <h3>What 100 per arm buys you depends on the unit</h3>
+  <p>It's unclear whether 100 means coordinators or tasks.</p>
+  <ul>
+    <li><strong>If it's coordinators:</strong> that's 200 coordinators across 3 mid-size 3PLs. Check this against reality, because those accounts may not have that many.</li>
+    <li><strong>If it's tasks:</strong> tasks are clustered within coordinators. Each person's habits correlate their own times, so the effective sample size is much smaller than the task count.</li>
+  </ul>
+
+  <h3>Power for a 20% change in task time</h3>
+  <p class="meta">Assumptions: α = 0.05 two-sided, 80% power, skewed task times with a coefficient of variation (CV) of 0.6–1.0. Required n per arm ≈ 392 × CV².</p>
+  <table>
+    <thead><tr><th>CV</th><th>n per arm needed</th></tr></thead>
+    <tbody>
+      <tr><td>0.6</td><td>~140</td></tr>
+      <tr><td>0.8</td><td>~250</td></tr>
+      <tr><td>1.0</td><td>~390</td></tr>
+    </tbody>
+  </table>
+  <div class="callout fix">
+    <strong>On reassignment time with a 20% MDE, 100 per arm will very likely never reach significance.</strong> The test would also be comparing medians, which is less efficient than this calculation assumes.
+  </div>
+  <div class="callout good">
+    <strong>On Option A,</strong> the target is about −50% (14.6 → 7.3). The same formula gives n ≈ 63 × CV², so about 25–65 per arm. <strong>100 per arm is comfortably enough</strong>, even after clustering. That's the strongest practical argument for switching the metric.
+  </div>
+
+  <h3>Design fixes that apply either way</h3>
+  <ul>
+    <li>Randomise at the <strong>coordinator</strong> level, stratified by account. Three accounts are too few to randomise whole accounts.</li>
+    <li>Analyse <strong>each coordinator's mean log task time</strong>. Report the median for readability.</li>
+    <li>Use each coordinator's <strong>pre-period</strong> time as a covariate (CUPED). This typically cuts variance substantially.</li>
+    <li><strong>Duration:</strong> 4 weeks is fine. Pre-register that <strong>week 1 is a burn-in</strong> (novelty effects plus learning the new layout) and that the primary analysis uses weeks 2–4.</li>
+  </ul>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2><span class="num">5</span>Shipping criteria: there aren't any yet. Here's a rule someone could hold you to.</h2>
+  <p><strong>Decision owner:</strong> [name] &nbsp;·&nbsp; <strong>Readout:</strong> [date, the end of week 4]</p>
+
+  <div class="rule">
+    <div class="tag t-ship">SHIP</div>
+    <div>All of the following hold:
+      <ul>
+        <li>The median compliance check time is lower in the variant, the 95% CI on the relative difference excludes 0, and the point estimate is ≥ 30% reduction.</li>
+        <li>The record error rate on the audit sample is no more than 1 percentage point higher than control, a non-inferiority margin. Take a fixed sample of ≥ [N] records per arm.</li>
+        <li>The completion rate is ≥ 48% and no more than 3 points below control.</li>
+        <li>The submit failure rate is &lt; 1%, and 95% of submits respond in ≤ 2 seconds.</li>
+        <li>Manager Compliance CSAT, from a post-pilot survey with ≥ [N] responses, is ≥ 3.7, meaning a drop of no more than 0.2 from 3.9.</li>
+      </ul>
+    </div>
+
+    <div class="tag t-partial">SHIP WITHOUT PRE-FILL FOR SPECIFIC FIELDS</div>
+    <div>The primary passes, but any single pre-filled field has an edit rate &gt; 15% or contributes audit errors. Turn pre-fill off for that field and ship the rest.</div>
+
+    <div class="tag t-iter">ITERATE</div>
+    <div>The primary improves by 10–30%, or the CI includes 0, while all guardrails hold. Run one more 2-week cycle, and don't expand to more accounts.</div>
+
+    <div class="tag t-kill">KILL</div>
+    <div>Any guardrail fails, regardless of the primary result.</div>
+
+    <div class="tag t-stop">STOP EARLY</div>
+    <div>Pause the flag the same day if the audit finds a wrong pre-filled value submitted in a regulated field, or if the submit failure rate goes above 5% on any day.</div>
+  </div>
+</section>
+
+<section class="summary">
+  <h2>The three fixes that unlock everything</h2>
+  <ol>
+    <li>Make compliance check time the primary metric.</li>
+    <li>Replace CSAT with record-accuracy guardrails.</li>
+    <li>Randomise after the app-version eligibility check.</li>
+  </ol>
+  <p>Do those and your current sample and 4-week window are adequate. Leave them and the test can't answer the question you're asking.</p>
+</section>
+
+</main>
+</body>
+</html>
