@@ -40,4 +40,3 @@ When the feature flag is off or the app version is unsupported, the user is rout
 > We will **iterate** if direction is positive but lift is below the MDE.
 > We will **kill** if the primary metric shows no improvement or moves negatively.
 > The read date is fixed at the end of 4 weeks, no results reviewed before this date.
-> 
